@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Таймер уроков — 9 «Г»</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-break: #34d399;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .header span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-light);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .widget-card {
+      background: linear-gradient(145deg, #1e293b, #172033);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .status-badge.break {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-break);
+    }
+
+    .current-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .current-meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .countdown {
+      font-size: 2.6rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+
+    .end-time {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.5s linear;
+    }
+
+    .progress-fill.break {
+      background: var(--accent-break);
+    }
+
+    .next-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 12px;
+    }
+
+    .next-info strong {
+      color: var(--text);
+    }
+
+    .days {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .days button {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .list-card {
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      gap: 10px;
+    }
+
+    .lesson-item.active {
+      border: 1px solid var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .lesson-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--card-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .lesson-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lesson-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lesson-time {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .break-tag {
+      font-size: 0.72rem;
+      color: var(--accent-break);
+      margin-left: 6px;
+    }
+
+    .settings {
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      border-radius: 16px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings.open {
+      display: flex;
+    }
+
+    .settings label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="time"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--card-light);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>9 «Г» класс · каб. 206</h1>
+        <span>Кл. рук: Үйсінбаева А.</span>
+      </div>
+      <div class="btn-row">
+        <button id="toggleWidget">Виджет</button>
+        <button id="toggleSettings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="settings" id="settingsPanel">
+      <label>
+        Начало 1-го урока:
+        <input type="time" id="startTimeInput" value="08:00" />
+      </label>
+      <div class="btn-row">
+        <button onclick="setStartTime('08:00')">08:00</button>
+        <button onclick="setStartTime('08:30')">08:30</button>
+        <button onclick="setStartTime('14:00')">14:00</button>
+      </div>
+    </div>
+
+    <div class="widget-card">
+      <div class="status-badge" id="statusBadge">Загрузка...</div>
+      <div class="current-title" id="currentTitle">—</div>
+      <div class="current-meta" id="currentMeta">—</div>
+
+      <div class="timer-row">
+        <div class="countdown" id="countdown">--:--</div>
+        <div class="end-time" id="endTime"></div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="next-info">
+        <span id="nextLabel">Далее: <strong>—</strong></span>
+        <span id="dayEndLabel">Конец дня: <strong>—</strong></span>
+      </div>
+    </div>
+
+    <div id="scheduleSection">
+      <div class="days" id="dayTabs"></div>
+      <div class="list-card" id="lessonList" style="margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Расписание 9 «Г» (Пн–Пт)
+    const SCHEDULE = {
+      1: [
+        "Сынып сағаты",
+        "Қазақстан тарихы",
+        "Дене шынықтыру",
+        "Қазақ әдебиеті",
+        "География",
+        "Алгебра",
+        "Шет тілі (ағылшын)"
+      ],
+      2: [
+        "Ағылшын тілі",
+        "География",
+        "Геометрия",
+        "Информатика және жасанды интеллект",
+        "Қазақ тілі",
+        "Орыс тілі мен әдебиеті",
+        "Химия"
+      ],
+      3: [
+        "Физика",
+        "Алгебра",
+        "Дене шынықтыру",
+        "Орыс тілі мен әдебиеті",
+        "Дү
